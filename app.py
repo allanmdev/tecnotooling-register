@@ -6,14 +6,16 @@ import streamlit as st
 import plotly.express as px
 
 st.set_page_config(page_title="Registro de Serviços", page_icon="📋", layout="wide")
-DB_PATH = os.getenv("DB_PATH", "tecnotooling.db")
+DB_PATH = (st.secrets.get("DB_PATH")
+           or os.getenv("DB_PATH")
+           or "tecnotooling.db")
 
 class DB:
     def __init__(self, path: str):
         self.path = path
         self._init()
     def _conn(self):
-        c = sqlite3.connect(self.path)
+        c = sqlite3.connect(self.path, check_same_thread=False)
         c.row_factory = sqlite3.Row
         return c
     def _init(self):
